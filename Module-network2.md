@@ -1,13 +1,10 @@
-Module network2
-================
 
 This module is based on the original network module of micropython, but provides more functionality, such as WPS, monitoring and some requirements for modbus. 
 
-Expamles
----------
+# Expamles
 
-WPS
-____
+## WPS
+
 Currently, only the push button method (PBC) works and you have to start WPS at first at your router and then start it on the ESP32 (at least with my FritzBox). 
 
 ```python
@@ -43,8 +40,8 @@ print(w.ssid)
 print(w.password)
 ```
 
-Monitoring
-__________
+## Monitoring
+
 This feature is based on [this example from ESP-IDF](https://github.com/espressif/esp-idf/tree/v4.3/examples/wifi/simple_sniffer).
 
 You can create pcap-files that can be read with Wireshark.
