@@ -60,7 +60,7 @@ f = open("test.pcap", "wb")
 def write_pcap_header():
     f.write(bytearray([0xD4, 0xC3, 0xB2, 0xA1]))    # pcap magic number
     write_to_file(2, 2)                             # major version
-    write_to_file(4, 2)                             # mainor version
+    write_to_file(4, 2)                             # minor version
     write_to_file(0, 4)                             # reserved
     write_to_file(0, 4)                             # reserved
     write_to_file(1024, 4)                          # snap len
