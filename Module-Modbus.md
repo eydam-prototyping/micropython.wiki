@@ -53,7 +53,7 @@ s = modbus.Serial_Slave(            # Create a Serial Slave
 s.run()                             # start slave
 ```
 
-## Example
+## Example RTU Slave
 
 ```python
 >>> import modbus
@@ -84,10 +84,64 @@ s.run()                             # start slave
 # Slave:    response                                             (01 03 06 12 34 00 00 AB CD 2D 66)
 ```
 
+## TCP Slave
+
+The `network2` module is required for this to work.
+
+```python
+s = modbus.TCP_Slave(               # Create a TCP Slave
+    port,                           # int
+    network_interface)              # see example
+
+# define Register Areas
+
+s.run()                             # start slave
+```
+
+## Example TCP Slave
+
+```python
+>>> import network2
+>>> import modbus
+>>> import ubinascii
+>>> 
+>>> w = network2.Wifi()
+>>> w.active(True)
+>>> w.connect("SSID", "Password")
+>>> print(w.connected)
+>>> print(w.ip_addr)
+>>> 
+>>> s = modbus.TCP_Slave(502, w)
+>>> a_holding_1 = modbus.Register_Area(modbus.HOLDING,1,100)
+>>> a_holding_2 = modbus.Register_Area(modbus.HOLDING,200,100)
+>>> a_input_1 = modbus.Register_Area(modbus.INPUT,1,100)
+>>> a_coil_1 = modbus.Register_Area(modbus.COIL,1,100)
+>>> a_discrete_1 = modbus.Register_Area(modbus.DISCRETE,1,100)
+>>> s.run()
+
+# Master:   read holding registers, start=1, number=3            (00 01 00 00 00 06 01 03 00 01 00 03)
+# Slave:    response                                             (00 01 00 00 00 09 01 03 06 00 00 00 00 00 00)
+
+# Master:   write multiple registers, start=1, number=3          (00 02 00 00 00 0D 01 10 00 01 00 03 12 34 56 78 AB CD)
+# Slave:    acknowledge                                          (00 02 00 00 00 06 01 10 00 01 00 03)
+
+>>> ubinascii.hexlify(a_holding_1.read(0,6)).decode("utf-8")
+'34127856cdab'    # notice the byte order
+
+>>> a_holding_1.get_registers(1,3)
+[4660, 22136, 43981]  # = [0x1234, 0x5678, 0xABCD]
+
+>>> a_holding_1.set_registers(2,[0])
+
+# Master:   read holding registers, start=1, number=3            (00 03 00 00 00 06 01 03 00 01 00 03)
+# Slave:    response                                             (00 03 00 00 00 09 01 03 06 12 34 00 00 AB CD)
+```
+
 # Methods for RTU Master
 
 ## Parameter Descriptor
 This is from the freemodbus-lib, so I am not completely sure, what every parameter does. They are just passed to freemodbus.
+Only reading is currently supported.
 
 ```python
 pd = modbus.Parameter_Descriptor(          # Create Parameter Descriptor
@@ -117,7 +171,7 @@ m = modbus.Serial_Master(
 m.run()                             # start
 ```
 
-## Example
+## Example RTU Master
 
 I tested this with an ORNO WE-514 power meter:
 
