@@ -58,7 +58,7 @@ s.run()                       # start slave
 ```python
 >>> import modbus
 >>> import ubinascii
->>> s = modbus.Serial_Slave(1,2,9600)  # Slave, addr=1, uart_port=2, baudrate=9600
+>>> s = modbus.Serial_Slave(1,2,9600)                                # Slave, addr=1, uart_port=2, baudrate=9600
 >>> a_holding_1 = modbus.Register_Area(modbus.AREA_HOLDING,1,100)    # Holding Area, start at register address 1, 100 bytes length (=50 registers)
 >>> a_holding_2 = modbus.Register_Area(modbus.AREA_HOLDING,200,100)  # 2. Holding area is allowed
 >>> a_input_1 = modbus.Register_Area(modbus.AREA_INPUT,1,100)        # Input Area
