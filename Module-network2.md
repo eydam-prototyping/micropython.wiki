@@ -135,4 +135,5 @@ Arguments:
   - channel: the Wifi-Channel (1-11)
   - handler: callback, whenever a packet is received. 
     - Argument: 2-Tuple, (int [time], bytearray [raw data])
+    - bytearray is by reference. To store it permanently, you have to make a copy like in the example above.
 
