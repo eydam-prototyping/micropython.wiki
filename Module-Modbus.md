@@ -1,11 +1,11 @@
-# Methods for RTU- or TCP Slave
+# Methods for RTU- and TCP Slave
 
 ## Register Area
 Prepare Registers. At first, slave has to be initialized.
 
 ```python
 ra = modbus.Register_Area(    # allocate memory for register area
-    modbus.AREA_HOLDING,      # type of area (AREA_HOLDING, AREA_INPUT, AREA_COIL, AREA_DISCRETE)
+    modbus.HOLDING,           # type of area (HOLDING, INPUT, COIL, DISCRETE)
     1,                        # start offset
     100)                      # size in bytes
 
@@ -38,19 +38,19 @@ ra.set_bits(                  # write bits
 ## RTU Slave
 
 ```python
-s = modbus.Serial_Slave(      # Create a Serial Slave
-    slave_address,            # int
-    uart_port,                # int
-    baudrate=9600,            # int
-    parity=PARITY_NONE,       # PARITY_EVEN, PARITY_ODD
-    tx=12,                    # int, tx pin
-    rx=13,                    # int, rx pin
-    rts=32,                   # int, rts pin
-    serial_mode=SERIAL_MODE_RTU # SERIAL_MODE_ASCII
+s = modbus.Serial_Slave(            # Create a Serial Slave
+    slave_address,                  # int
+    uart_port,                      # int
+    baudrate=9600,                  # int
+    parity=PARITY_NONE,             # PARITY_EVEN, PARITY_ODD
+    tx=12,                          # int, tx pin
+    rx=13,                          # int, rx pin
+    rts=32,                         # int, rts pin
+    serial_mode=SERIAL_MODE_RTU)    # SERIAL_MODE_ASCII
 
 # define Register Areas
 
-s.run()                       # start slave
+s.run()                             # start slave
 ```
 
 ## Example
@@ -59,11 +59,11 @@ s.run()                       # start slave
 >>> import modbus
 >>> import ubinascii
 >>> s = modbus.Serial_Slave(1,2,9600)                                # Slave, addr=1, uart_port=2, baudrate=9600
->>> a_holding_1 = modbus.Register_Area(modbus.AREA_HOLDING,1,100)    # Holding Area, start at register address 1, 100 bytes length (=50 registers)
->>> a_holding_2 = modbus.Register_Area(modbus.AREA_HOLDING,200,100)  # 2. Holding area is allowed
->>> a_input_1 = modbus.Register_Area(modbus.AREA_INPUT,1,100)        # Input Area
->>> a_coil_1 = modbus.Register_Area(modbus.AREA_COIL,1,100)          # Coil Area
->>> a_discrete_1 = modbus.Register_Area(modbus.AREA_DISCRETE,1,100)  # Discrete Area
+>>> a_holding_1 = modbus.Register_Area(modbus.HOLDING,1,100)         # Holding Area, start at register address 1, 100 bytes length (=50 registers)
+>>> a_holding_2 = modbus.Register_Area(modbus.HOLDING,200,100)       # 2. Holding area is allowed
+>>> a_input_1 = modbus.Register_Area(modbus.INPUT,1,100)             # Input Area
+>>> a_coil_1 = modbus.Register_Area(modbus.COIL,1,100)               # Coil Area
+>>> a_discrete_1 = modbus.Register_Area(modbus.DISCRETE,1,100)       # Discrete Area
 >>> s.run()
 
 # Master:   read holding registers, start=1, number=3            (01 03 00 01 00 03 54 0B)
@@ -82,4 +82,51 @@ s.run()                       # start slave
 
 # Master:   read holding registers, start=1, number=3            (01 03 00 01 00 03 54 0B)
 # Slave:    response                                             (01 03 06 12 34 00 00 AB CD 2D 66)
+```
+
+# Methods for RTU Master
+
+## Parameter Descriptor
+This is from the freemodbus-lib, so I am not completely sure, what every parameter does. They are just passed to freemodbus.
+
+```python
+pd = modbus.Parameter_Descriptor(          # Create Parameter Descriptor
+    "U",                                   # str, key, must be unique
+    "V",                                   # str, unit
+    1,                                     # int, slave address
+    modbus.HOLDING,                        # int, type
+    305,                                   # int, start address
+    1,                                     # number of registers
+    modbus.TYPE_U8)                        # int, data type (not sure... in the example below the real data type is U16, but you have to use U8...)
+
+pd.read()                                  # read the register, returns list, may need some processing...
+```
+
+## Modbus RTU-Master
+
+```python
+m = modbus.Serial_Master(
+    uart_port,                      # int
+    baudrate=9600,                  # int
+    parity=PARITY_NONE,             # PARITY_EVEN, PARITY_ODD
+    tx=12,                          # int, tx pin
+    rx=13,                          # int, rx pin
+    rts=32,                         # int, rts pin
+    serial_mode=SERIAL_MODE_RTU)    # SERIAL_MODE_ASCII
+
+m.run()                             # start
+```
+
+## Example
+
+I tested this with an ORNO WE-514 power meter:
+
+```python
+>>> import modbus
+>>> m = modbus.Serial_Master(2, 9600, modbus.PARITY_EVEN)
+>>> u = modbus.Parameter_Descriptor("U", "V", 1, modbus.HOLDING, 305, 1, modbus.TYPE_U8)
+>>> m.run()
+>>> u.read()
+>>> [23378]
+>>> voltage = u.read()[0]/100
 ```
