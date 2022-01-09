@@ -109,7 +109,9 @@ s.run()                             # start slave
 >>> w.active(True)
 >>> w.connect("SSID", "Password")
 >>> print(w.connected)
+True
 >>> print(w.ip_addr)
+192.168.178.76
 >>> 
 >>> s = modbus.TCP_Slave(502, w)
 >>> a_holding_1 = modbus.Register_Area(modbus.HOLDING,1,100)
