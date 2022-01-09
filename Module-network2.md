@@ -96,18 +96,43 @@ w.start_sniffer(
 # you have to store the packets into a list, because writing to 
 # file directly would be to slow and the bytes from the first packet 
 # would be mixed with the second packet. Also copying the bytearray 
-# is nessesary!
+# is necessary!
 
-
+# record 5s, then stop recording
 time.sleep(5)
 w.stop_sniffer()
+
+# write recorded list to file
 for x in l:
     write_pcap_packet(x)
 f.close()
 
 print(os.listdir())
 ```
+### start_sniffer
 
-
-
+Arguments:
+  - filter, could be:
+    - PROMIS_FILTER_MASK_ALL              (filter all packets)
+    - PROMIS_FILTER_MASK_MGMT             (filter the packets with type of WIFI_PKT_MGMT)
+    - PROMIS_FILTER_MASK_CTRL             (filter the packets with type of WIFI_PKT_CTRL)
+    - PROMIS_FILTER_MASK_DATA             (filter the packets with type of WIFI_PKT_DATA)
+    - PROMIS_FILTER_MASK_MISC             (filter the packets with type of WIFI_PKT_MISC)
+    - PROMIS_FILTER_MASK_DATA_MPDU        (filter the MPDU which is a kind of WIFI_PKT_DATA)
+    - PROMIS_FILTER_MASK_DATA_AMPDU       (filter the AMPDU which is a kind of WIFI_PKT_DATA)
+    - PROMIS_FILTER_MASK_FCSFAIL          (filter the FCS failed packets, do not open it in general)
+  
+    - PROMIS_CTRL_FILTER_MASK_ALL         (filter all control packets)
+    - PROMIS_CTRL_FILTER_MASK_WRAPPER     (filter the control packets with subtype of Control Wrapper)
+    - PROMIS_CTRL_FILTER_MASK_BAR         (filter the control packets with subtype of Block Ack Request)
+    - PROMIS_CTRL_FILTER_MASK_BA          (filter the control packets with subtype of Block Ack)
+    - PROMIS_CTRL_FILTER_MASK_PSPOLL      (filter the control packets with subtype of PS-Poll)
+    - PROMIS_CTRL_FILTER_MASK_RTS         (filter the control packets with subtype of RTS)
+    - PROMIS_CTRL_FILTER_MASK_CTS         (filter the control packets with subtype of CTS)
+    - PROMIS_CTRL_FILTER_MASK_ACK         (filter the control packets with subtype of ACK)
+    - PROMIS_CTRL_FILTER_MASK_CFEND       (filter the control packets with subtype of CF-END)
+    - PROMIS_CTRL_FILTER_MASK_CFENDACK    (filter the control packets with subtype of CF-END+CF-ACK)
+  - channel: the Wifi-Channel (1-11)
+  - handler: callback, whenever a packet is received. 
+    - Argument: 2-Tuple, (int [time], bytearray [raw data])
 
