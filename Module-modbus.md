@@ -7,15 +7,15 @@ Prepare Registers. At first, slave has to be initialized.
 ra = modbus.Register_Area(    # allocate memory for register area
     modbus.HOLDING,           # type of area (HOLDING, INPUT, COIL, DISCRETE)
     1,                        # start offset
-    100)                      # size in bytes
+    100)                      # size in registers
 
 ra.read(                      # read raw bytes, returns bytearray
-    0,                        # start offset inside of area
-    2)                        # number of bytes to read
+    0,                        # start register
+    2)                        # number of registers to read
 
 ra.write(                     # write raw bytes
-    0,                        # start offset inside of area
-    2,                        # number of bytes to write
+    0,                        # start register
+    1,                        # number of registers to write
     bytearray([0xaa, 0xbb]))  # bytes
 
 ra.get_registers(             # read register, returns list of integer
@@ -33,6 +33,23 @@ ra.get_bits(                  # read bits, returns list of boolean
 ra.set_bits(                  # write bits
   1,                          # start register
   [True, False])              # list of booleans that will be written to registers
+
+ra.read_num(                  # read a register (or more) and interpret it as the given type
+  1,                          # start register
+  modbus.TYPE_FLOAT)          # Type
+
+ra.write_num(                 # write a register (or more) as the given type
+  1,                          # start register
+  modbus.TYPE_FLOAT,          # Type
+  1.5)                        # Value, must fit to the given type
+
+ra.read_txt(                  # read a register (or more) and interpret it as text
+  1,                          # start register
+  10)                         # length in registers (=0.5*length in bytes)
+
+ra.write_txt(                 # write a register (or more) as text
+  1,                          # start register
+  "test")                     # value
 ```
 
 ## RTU Slave
@@ -72,7 +89,7 @@ s.run()                             # start slave
 # Master:   write multiple registers, start=1, number=3          (01 10 00 01 00 03 06 12 34 56 78 AB CD 2A C7)
 # Slave:    acknowledge                                          (01 10 00 01 00 03 D1 C8)
 
->>> ubinascii.hexlify(a_holding_1.read(0,6)).decode("utf-8")
+>>> ubinascii.hexlify(a_holding_1.read(1,3)).decode("utf-8")
 '34127856cdab'    # notice the byte order
 
 >>> a_holding_1.get_registers(1,3)
@@ -155,7 +172,9 @@ pd = modbus.Parameter_Descriptor(          # Create Parameter Descriptor
     1,                                     # number of registers
     modbus.TYPE_U8)                        # int, data type (not sure... in the example below the real data type is U16, but you have to use U8...)
 
-pd.read()                                  # read the register, returns list, may need some processing...
+pd.read()                                  # read the register
+
+pd.write(123)                              # write the register, value can be a number or text
 ```
 
 ## Modbus RTU-Master
@@ -183,6 +202,6 @@ I tested this with an ORNO WE-514 power meter:
 >>> u = modbus.Parameter_Descriptor("U", "V", 1, modbus.HOLDING, 305, 1, modbus.TYPE_U8)
 >>> m.run()
 >>> u.read()
->>> [23378]
->>> voltage = u.read()[0]/100
+>>> 23378
+>>> voltage = u.read()/100
 ```
