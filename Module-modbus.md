@@ -156,7 +156,7 @@ True
 # Slave:    response                                             (00 03 00 00 00 09 01 03 06 12 34 00 00 AB CD)
 ```
 
-# Methods for RTU Master
+# Methods for RTU- and TCP Master
 
 ## Parameter Descriptor
 This is from the freemodbus-lib, so I am not completely sure, what every parameter does. They are just passed to freemodbus.
@@ -205,3 +205,51 @@ I tested this with an ORNO WE-514 power meter:
 >>> 23378
 >>> voltage = u.read()/100
 ```
+
+## TCP Master
+
+The `network2` module is required for this to work.
+
+```python
+s = modbus.TCP_Master(              # Create a TCP Slave
+    ip,                             # str
+    port,                           # int
+    network_interface)              # see example
+
+# define Register Areas
+
+s.run()                             # start slave
+```
+
+## Example TCP Master
+
+```python
+>>> import network2
+>>> import modbus
+>>> import ubinascii
+>>> 
+>>> w = network2.Wifi()
+>>> w.active(True)
+>>> w.connect("SSID", "Password")
+>>> print(w.connected)
+True
+>>> print(w.ip_addr)
+192.168.178.75
+>>> 
+>>> s = modbus.TCP_Master("192.168.178.76", 502, w)
+>>> params = [
+>>>     modbus.Parameter_Descriptor("P1", "", 1, modbus.HOLDING, 1, 1, modbus.TYPE_U8),
+>>>     modbus.Parameter_Descriptor("P2", "", 1, modbus.HOLDING, 2, 1, modbus.TYPE_U16),
+>>>     modbus.Parameter_Descriptor("P3", "", 1, modbus.HOLDING, 3, 2, modbus.TYPE_U32),
+>>>     modbus.Parameter_Descriptor("P4", "", 1, modbus.HOLDING, 5, 2, modbus.TYPE_FLOAT),
+>>>     modbus.Parameter_Descriptor("P5", "", 1, modbus.HOLDING, 7, 10, modbus.TYPE_ASCII),
+>>> ]
+>>> m.run()
+>>> 
+>>> params[0].read()
+>>> 13
+>>> params[0].write(15)
+>>> params[0].read()
+>>> 15
+```
+
